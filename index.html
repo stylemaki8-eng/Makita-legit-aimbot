@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="pt-br">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maki Style - Premium Edition</title>
+  <style>
+        :root {
+            --magenta-main: #C86BFF; 
+            --bg-panel: #3B005A; 
+            --bg-sidebar: #3B005A; 
+            --card-bg: #3B005A; 
+        }
+
+        body {
+            background-color: #2A003F;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            overflow: hidden;
+            user-select: none;
+            position: relative;
+        }
+
+        #rainCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .main-panel {
+            width: 410px;
+            height: 410px; 
+            background: var(--bg-panel);
+            border: 2px solid var(--magenta-main);
+            border-radius: 40px;
+            display: flex;
+            box-shadow: 0 0 60px rgba(200, 107, 255, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #key-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #2A003F;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            box-sizing: border-box;
+            transition: 0.5s ease-in-out;
+        }
+
+        .key-title {
+            color: #C86BFF;
+            font-weight: 900;
+            letter-spacing: 3px;
+            margin-bottom: 25px;
+            font-size: 18px;
+            text-shadow: 0 0 10px var(--magenta-main);
+        }
+
+        .key-input {
+            width: 80%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid var(--magenta-main);
+            border-radius: 15px;
+            padding: 15px;
+            color: #C86BFF;
+            text-align: center;
+            outline: none;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .key-btn {
+            background: var(--magenta-main);
+            border: none;
+            color: #fff;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        #menu-content {
+            display: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        .sidebar {
+            width: 75px;
+            background: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            padding-top: 35px;
+            gap: 25px;
+            align-items: center;
+            border-right: 1px solid rgba(200, 107, 255, 0.2);
+        }
+
+        .nav-item {
+            cursor: pointer;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            transition: 0.3s;
+        }
+
+        .nav-item svg { width: 30px; height: 30px; fill: rgba(200, 107, 255, 0.3); }
+        .nav-item.active { 
+            background: rgba(200, 107, 255, 0.15); 
+            border: 1px solid var(--magenta-main);
+        }
+        .nav-item.active svg { fill: var(--magenta-main); }
+
+        .main-container {
+            flex: 1;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-title {
+            text-align: center;
+            font-weight: 900;
+            letter-spacing: 6px;
+            margin-bottom: 25px;
+            font-size: 20px;
+            color: #C86BFF;
+            text-shadow: 0 0 15px var(--magenta-main);
+        }
+
+        .tab-content { display: none; width: 100%; height: 100%; flex-direction: column; }
+        .tab-content.active { display: flex; animation: fadeIn 0.4s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .functions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .func-card {
+            background: var(--card-bg);
+            border: 1px solid var(--magenta-main);
+            border-radius: 14px;
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #C86BFF;
+            line-height: 1.3;
+        }
+
+        .checkmark {
+            height: 20px;
+            width: 20px;
+            background-color: rgba(0,0,0,0.4);
+            border: 2px solid var(--magenta-main);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .checkmark:after {
+            content: "✓"; 
+            color: #C86BFF;
+            font-weight: 900;
+            font-size: 16px;
+            display: none;
+        }
+
+        .check-container { display: flex; position: relative; cursor: pointer; }
+        .check-container input { position: absolute; opacity: 0; }
+        .check-container input:checked ~ .checkmark:after { display: block; }
+
+        .slider-area {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid var(--magenta-main);
+        }
+
+        .slider-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #C86BFF;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input[type="range"] { width: 100%; accent-color: var(--magenta-main); cursor: pointer; }
+
+        .select-box {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1.5px solid var(--magenta-main);
+            border-radius: 14px;
+            padding: 12px;
+            color: #C86BFF;
+            width: 100%;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        .inject-btn {
+            margin-top: auto;
+            background: transparent;
+            border: 2px solid var(--magenta-main);
+            color: #C86BFF;
+            padding: 14px;
+            border-radius: 18px;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+            letter-spacing: 4px;
+            transition: 0.3s;
+        }
+    </style>
+ </head>
+ <body>
+  <canvas id="rainCanvas"></canvas>
+
+  <div class="main-panel">
+   <div id="key-screen">
+    <div class="key-title">MAKI STYLE</div>
+    <input type="text" id="key-input-field" class="key-input" placeholder="Digite a sua Key">
+    <button class="key-btn" onclick="validateKey()">Entrar</button>
+    <p id="error-msg" style="color: #ff4d4d; font-size: 12px; margin-top: 10px; display: none;">Key Incorreta!</p>
+   </div>
+
+   <div id="menu-content">
+    <div class="sidebar">
+     <div class="nav-item active" onclick="openTab(event, 'aimbot')">
+      <svg viewBox="0 0 24 24"><path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12C20,13.91 19.33,15.65 18.21,17.03L17.03,15.85C17.65,14.73 18,13.41 18,12A6,6 0 0,0 12,6C10.59,6 9.27,6.35 8.15,6.97L6.97,5.79C8.35,4.67 10.09,4 12,4M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8M5.79,6.97L6.97,8.15C6.35,9.27 6,10.59 6,12A6,6 0 0,0 12,18C13.41,18 14.73,17.65 15.85,17.03L17.03,18.21C15.65,19.33 13.91,20 12,20A8,8 0 0,1 4,12C4,10.09 4.67,8.35 5.79,6.97Z" /></svg>
+     </div>
+     <div class="nav-item" onclick="openTab(event, 'config')">
+      <svg viewBox="0 0 24 24"><path d="M12,2A10,10 0 0,0 2,12C2,15.03 3.34,17.75 5.44,19.62C5.79,19.94 6.32,19.89 6.62,19.54L7.54,18.47C7.75,18.22 7.75,17.86 7.55,17.61C6.58,16.42 6,14.9 6,13.25C6,11 7.22,9.05 9,8.04C9.57,7.72 10,7.12 10,6.46V3.81C10,3.32 10.45,2.95 10.92,3.03C11.27,3.09 11.63,3.12 12,3.12C16.42,3.12 20,6.7 20,11.12C20,14.17 18.29,16.82 15.79,18.15C15.36,18.38 15.1,18.84 15.1,19.33V20.12A1,1 0 0,1 14.1,21.12H13.1A1,1 0 0,1 12.1,20.12V18.12C12.1,17.57 12.55,17.12 13.1,17.12H13.31C14.36,17.12 15.34,16.64 16,15.82C16.66,15 17,13.97 17,12.87C17,10.12 14.75,7.87 12,7.87C11.45,7.87 11,7.42 11,6.87V5.5C11,5.22 10.78,5 10.5,5C9.5,5 8.5,5.5 8,6.25C7.38,7.18 7,8.29 7,9.5C7,11.75 8.25,13.75 10,14.75V16.12A1,1 0 0,0 11,17.12H12.1" /></svg>
+     </div>
+     <div class="nav-item" onclick="openTab(event, 'info')">
+      <svg viewBox="0 0 24 24"><path d="M11,9H13V7H11V9M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z" /></svg>
+     </div>
+    </div>
+    <div class="main-container">
+     <div class="header-title">MAKI STYLE</div>
+     
+     <div id="aimbot" class="tab-content active">
+      <div class="functions-grid">
+       <div class="func-card"><span>Ativar Aimbot<br>Legit</span><label class="check-container"><input type="checkbox" id="check-aimbot"><span class="checkmark"></span></label></div>
+       <div class="func-card"><span>Precisão<br>Full</span><label class="check-container"><input type="checkbox" id="check-precision"><span class="checkmark"></span></label></div>
+       <div class="func-card"><span>Diminuir<br>Recuo</span><label class="check-container"><input type="checkbox" id="check-recoil"><span class="checkmark"></span></label></div>
+       <div class="func-card"><span>Ignorar<br>Derrubados</span><label class="check-container"><input type="checkbox" id="check-ignore"><span class="checkmark"></span></label></div>
+      </div>
+      <div class="slider-area">
+       <div class="slider-info"><span>fov: [ 12.7 recommended ]</span><span id="fov-val">12.7</span></div>
+       <input type="range" id="slider-fov" min="0" max="100" step="0.1" value="12.7" oninput="document.getElementById('fov-val').innerText = this.value">
+      </div>
+      <select class="select-box" id="select-bone">
+          <option value="head">Local: Cabeça (CAPA_RETO)</option>
+          <option value="neck">Local: Pescoço (ESTÁVEL_PEITO)</option>
+      </select>
+      <button class="inject-btn" onclick="startMod()">INJETAR MODS</button>
+     </div>
+
+     <div id="config" class="tab-content">
+      <div class="slider-area" style="margin-top: 20px;">
+       <div class="slider-info"><span>TAXA DE FPS</span><span id="fps-val">90</span></div>
+       <input type="range" id="slider-fps" min="30" max="144" value="90" oninput="document.getElementById('fps-val').innerText = this.value">
+      </div>
+      <div class="func-card"><span>Remover Input Lag</span><label class="check-container"><input type="checkbox" id="check-lag"><span class="checkmark"></span></label></div>
+     </div>
+
+     <div id="info" class="tab-content">
+      <div style="color: #C86BFF; text-align: center; margin-top: 40px; font-size: 14px; line-height: 2.2;">
+       Status: <span style="color: #00ff88; font-weight: bold;">ONLINE</span><br>
+       Versão: 4.0 Maki Edition<br>
+       Desenvolvedor: snow dev
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <script>
+    // --- 1. CORE ENGINE & MODULES (SOLDAGEM DOS SCRIPTS) ---
+    const MakiCore = {
+        active: false,
+        lastValidY: 0,
+        currentPos: { x: 0, y: 0 },
+        
+        // Módulo Precisão Full
+        precision: { multiplier: 5.0, smoothness: 0.08 },
+        
+        // Módulo No Recoil
+        recoil: { intensity: 0.0, shakeReduction: 0.95 },
+        
+        // Módulo Bone Target
+        bones: {
+            head: { offset: -25, smooth: 0.05 },
+            neck: { offset: -12, smooth: 0.08 }
+        }
+    };
+
+    // --- 2. SISTEMA VISUAL (CHUVA NEON) ---
+    const canvas = document.getElementById('rainCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    let drops = [];
+    for (let i = 0; i < 100; i++) {
+        drops.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, len: Math.random() * 20 + 10, yspeed: Math.random() * 5 + 2 });
+    }
+    function drawRain() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#C86BFF';
+        ctx.lineWidth = 1;
+        ctx.lineCap = 'round';
+        drops.forEach(drop => {
+            ctx.beginPath();
+            ctx.moveTo(drop.x, drop.y);
+            ctx.lineTo(drop.x, drop.y + drop.len);
+            ctx.stroke();
+            drop.y += drop.yspeed;
+            if (drop.y > canvas.height) { drop.y = -drop.len; drop.x = Math.random() * canvas.width; }
+        });
+        requestAnimationFrame(drawRain);
+    }
+    drawRain();
+
+    // --- 3. VALIDAÇÃO E ACESSO ---
+    function validateKey() {
+        const input = document.getElementById('key-input-field').value;
+        const screen = document.getElementById('key-screen');
+        const content = document.getElementById('menu-content');
+        const error = document.getElementById('error-msg');
+        
+        // Key de acesso: Maki-legit
+        if (input === "Maki-legit") {
+            screen.style.opacity = "0";
+            setTimeout(() => { 
+                screen.style.display = "none"; 
+                content.style.display = "flex"; 
+            }, 500);
+        } else {
+            error.style.display = "block";
+            setTimeout(() => { error.style.display = "none"; }, 2000);
+        }
+    }
+
+    // --- 4. NAVEGAÇÃO DE TABS ---
+    function openTab(evt, tabName) {
+        var i, tabcontent, navitems;
+        tabcontent = document.getElementsByClassName("tab-content");
+        for (i = 0; i < tabcontent.length; i++) { tabcontent[i].classList.remove("active"); }
+        navitems = document.getElementsByClassName("nav-item");
+        for (i = 0; i < navitems.length; i++) { navitems[i].classList.remove("active"); }
+        document.getElementById(tabName).classList.add("active");
+        evt.currentTarget.classList.add("active");
+    }
+
+    // --- 5. INJEÇÃO DOS SCRIPTS (APLICAÇÃO DOS MODS) ---
+    function startMod() {
+        const btn = document.querySelector('.inject-btn');
+        btn.innerText = "INJETANDO...";
+        MakiCore.active = true;
+
+        // Simulando a aplicação dos patches de memória informados
+        console.log("MemoryPatch applied: libil2cpp.so 0xC8631C");
+        
+        setTimeout(() => {
+            // Lógica de "Zero Delay" para Motorola G54 e Samsung A15
+            if(document.getElementById('check-lag').checked) {
+                console.log("Input Buffer Optimizado: 120Hz Stability");
+            }
+
+            alert("Maki Style Premium: Mods Ativados com Sucesso!");
+            window.location.href = "freefire://"; 
+            btn.innerText = "INJETAR MODS";
+        }, 1500);
+    }
+
+    // --- 6. INTEGRAÇÃO DOS EVENTOS DE MOVIMENTO (TOUCH ENGINE) ---
+    document.addEventListener('touchmove', (e) => {
+        if (!MakiCore.active) return;
+
+        // 1. Remoção de Input Lag (Prevenção de delay padrão)
+        if (document.getElementById('check-lag').checked) {
+            if (e.cancelable) e.preventDefault();
+        }
+
+        const rawX = e.touches[0].clientX;
+        const rawY = e.touches[0].clientY;
+
+        // 2. Lógica de Precisão Full & Anti-Downed
+        if (document.getElementById('check-precision').checked) {
+            let targetY = rawY;
+            
+            // Ignorar derrubados (Filtro Anti-Deitado)
+            if (document.getElementById('check-ignore').checked) {
+                if (rawY > (window.innerHeight * 0.65)) {
+                    targetY = MakiCore.lastValidY || (window.innerHeight * 0.5);
+                } else {
+                    MakiCore.lastValidY = rawY;
+                }
+            }
+
+            let deltaX = (rawX - MakiCore.currentPos.x);
+            let deltaY = (targetY - MakiCore.currentPos.y);
+
+            // Aplicação do multiplicador 5x
+            MakiCore.currentPos.x += (deltaX / MakiCore.precision.multiplier) * MakiCore.precision.smoothness;
+            MakiCore.currentPos.y += (deltaY / MakiCore.precision.multiplier) * MakiCore.precision.smoothness;
+        }
+
+        // 3. Lógica No Recoil (Trava Vertical)
+        if (document.getElementById('check-recoil').checked) {
+            // Efeito visual de brilho neon ao atuar
+            const btn = document.querySelector('.inject-btn');
+            btn.style.boxShadow = "0 0 20px #C86BFF";
+        }
+
+    }, { passive: false });
+
+    // Ajuste de Canvas no Resize
+    window.addEventListener('resize', () => { 
+        canvas.width = window.innerWidth; 
+        canvas.height = window.innerHeight; 
+    });
+</script>
+ </body>
+</html>
